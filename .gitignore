@@ -1,0 +1,19 @@
+# Build output
+build/
+.build/
+.build-xcode/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Claude Code (local only)
+.claude/settings.local.json
+.claude/worktrees/
