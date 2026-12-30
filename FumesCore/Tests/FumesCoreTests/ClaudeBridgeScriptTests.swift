@@ -58,8 +58,10 @@ final class ClaudeBridgeScriptTests: XCTestCase {
         XCTAssertEqual(result.out, "", "with no original command it prints nothing")
 
         let text = try XCTUnwrap(snapshotText())
+        // Without the times: those have digits of their own, now and then also "62".
+        let stored = text.replacingOccurrences(of: #"\b\d{10}\b"#, with: "", options: .regularExpression)
         for secret in ["secret", "session", "abc-123", "transcript", "cost", "Opus", "spend", "314", "62"] {
-            XCTAssertFalse(text.contains(secret), "\(secret) must never reach disk")
+            XCTAssertFalse(stored.contains(secret), "\(secret) must never reach disk")
         }
         let snapshot = try XCTUnwrap(ClaudeSnapshotStore(paths: paths).read())
         XCTAssertEqual(snapshot.fiveHour?.usedPercentage, 23.5)

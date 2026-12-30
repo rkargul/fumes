@@ -11,5 +11,12 @@ struct FumesApp: App {
         Settings {
             EmptyView()
         }
+        .commands {
+            // The scene above is empty, so its own ⌘, would open a blank window.
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { appDelegate.openSettings() }
+                    .keyboardShortcut(",")
+            }
+        }
     }
 }

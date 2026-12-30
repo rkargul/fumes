@@ -6,17 +6,17 @@ import FumesCore
 ///
 /// Built from the same `menuBarRows` the status item uses, so a preview that
 /// disagrees with the real thing is a bug rather than a possibility. Real state
-/// is used whenever there is any, and made-up figures otherwise, which is the
-/// only way the preview says anything before a provider is connected.
+/// is used once a provider is connected, and made-up figures before that, which
+/// is the only way the preview says anything then.
 struct MenuBarPreview: View {
     @Bindable var manager: UsageManager
 
     var body: some View {
         // Computed once per render and handed down, rather than re-derived by
         // each of the properties that need it.
-        let hasRealData = manager.menuBarEntries.contains { $0.state.usage != nil }
+        let isExample = !manager.hasAnyProviderConnected
         let rows = UsageFormatting.menuBarRows(
-            entries: hasRealData ? manager.menuBarEntries : Self.exampleEntries,
+            entries: isExample ? Self.exampleEntries : manager.menuBarEntries,
             style: manager.preferences.menuBarStyle
         )
         let size = pointSize(stacked: rows.count > 1)
@@ -26,6 +26,11 @@ struct MenuBarPreview: View {
             HStack(alignment: .center, spacing: 4) {
                 if let symbol = manager.preferences.menuBarIcon.symbolName {
                     glyph(symbol, rows: rows, pointSize: size)
+                } else if rows.allSatisfy(\.isEmpty) {
+                    // Every provider is switched off below: the menu bar item
+                    // falls back to a gauge and the name.
+                    Image(systemName: "gauge.with.dots.needle.33percent")
+                    Text(AppInfo.name).font(.system(size: size))
                 }
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -40,7 +45,7 @@ struct MenuBarPreview: View {
                     .fill(Color.primary.opacity(0.06))
             )
 
-            if !hasRealData {
+            if isExample {
                 Text("Example figures. This will show your own once a provider is connected.")
                     .secondaryCaption()
             }

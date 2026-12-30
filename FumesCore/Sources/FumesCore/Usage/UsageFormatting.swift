@@ -525,13 +525,17 @@ public enum UsageFormatting {
     ///
     /// - Parameter appName: taken as an argument rather than hardcoded, because
     ///   the string appears in VoiceOver and drifted out of date once already.
+    /// - Parameter isConnected: whether any provider is connected, shown or not.
     public static func accessibilityDescription(
         entries: [(id: ProviderID, state: ProviderState)],
         appName: String,
+        isConnected: Bool = false,
         refreshInterval: RefreshInterval = .fiveMinutes,
         now: Date = Date()
     ) -> String {
-        guard !entries.isEmpty else { return "\(appName). No providers connected." }
+        guard !entries.isEmpty else {
+            return "\(appName). " + (isConnected ? "No providers shown in the menu bar." : "No providers connected.")
+        }
 
         // As in the menu bar, a figure from before the reset is not shown any more.
         func summary(_ limit: UsageLimit) -> String {
