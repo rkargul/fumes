@@ -22,7 +22,8 @@ NOTARIZE=0
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     NOTARIZE=1
     # Notarisation rejects anything not signed with Developer ID, after a long wait.
-    if ! codesign -dv --verbose=2 Fumes.app 2>&1 | grep -q '^Authority=Developer ID Application'; then
+    # Not `grep -q`: it stops reading early, which pipefail reports as a failure.
+    if ! codesign -dv --verbose=2 Fumes.app 2>&1 | grep '^Authority=Developer ID Application' >/dev/null; then
         echo "error: NOTARY_PROFILE is set but Fumes.app is not signed with a" >&2
         echo "       'Developer ID Application' identity. Rebuild with DEVELOPER_ID set." >&2
         exit 1
