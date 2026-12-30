@@ -23,8 +23,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notificationManager.install()
 
         let manager = UsageManager(registry: .live())
+        // Not awaited: the first alert asks for permission, and until the user has
+        // answered that, the refresh it came from would not finish.
         manager.notificationSink = { [weak self] alerts in
-            await self?.notificationManager.deliver(alerts)
+            Task { await self?.notificationManager.deliver(alerts) }
         }
         manager.notificationAuthorizationHandler = { [weak self] in
             await self?.notificationManager.requestAuthorizationIfNeeded(enabled: true)
