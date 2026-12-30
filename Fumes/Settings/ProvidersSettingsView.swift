@@ -67,7 +67,9 @@ private struct ProviderSettingsSection: View {
                     Button("Grant Keychain Access…") { grantAccess() }
                         .disabled(isConnecting)
                 }
+                // While connecting it would be undone as soon as that finishes.
                 Button("Disconnect") { disconnect() }
+                    .disabled(isConnecting)
             } else {
                 connectButtons
             }
