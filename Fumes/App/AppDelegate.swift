@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Log.app.info("\(AppInfo.name, privacy: .public) launched")
     }
 
+    func openSettings() {
+        menuBarController?.openSettings()
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         usageManager?.stop()
     }
