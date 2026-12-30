@@ -542,6 +542,12 @@ public final class UsageManager {
             Log.provider.info("Connected \(id.rawValue, privacy: .public)")
         } catch {
             let providerError = (error as? ProviderError) ?? .unknown
+            // Or every press of Connect would send another request into the limit.
+            if case .rateLimited = providerError {
+                await coordinator.applyBackoff(
+                    for: id, error: providerError, minimumInterval: provider.minimumRefreshInterval
+                )
+            }
             states[id] = .failed(providerError)
             throw error
         }

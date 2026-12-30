@@ -70,7 +70,7 @@ percentage wins. After switching account the new account's figures take over wit
 its first reply. If your limits went down within the same window, for example
 after changing plan, disconnect and connect Claude to start afresh.
 
-**What you see.** The popover shows when the figures last arrived, and says they
+**What you see.** The popover shows when the figures last changed, and says they
 update only while Claude Code is in use. They are never dimmed for age. Once the
 5-hour session's `resets_at` has passed it reads 0%, and the popover says no newer
 figures have arrived; use of the same limit on claude.ai or another computer does

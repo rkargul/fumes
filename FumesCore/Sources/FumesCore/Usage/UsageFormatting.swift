@@ -533,6 +533,14 @@ public enum UsageFormatting {
     ) -> String {
         guard !entries.isEmpty else { return "\(appName). No providers connected." }
 
+        // As in the menu bar, a figure from before the reset is not shown any more.
+        func summary(_ limit: UsageLimit) -> String {
+            if !limit.isUnlimited, limit.percentage != nil, hasReset(limit, now: now) {
+                return "has reset, waiting for new figures"
+            }
+            return usageSummary(for: limit)
+        }
+
         let parts = entries.map { entry -> String in
             guard let usage = entry.state.usage, let limit = usage.headlineLimit else {
                 return "\(entry.id.displayName): \(entry.state.error?.userMessage ?? "no data")"
@@ -541,10 +549,10 @@ public enum UsageFormatting {
             // the session alone is exactly the thing the second line was added
             // to stop hiding.
             guard let short = usage.shortWindowLimit, let long = usage.longWindowLimit else {
-                return "\(entry.id.displayName): \(usageSummary(for: limit))"
+                return "\(entry.id.displayName): \(summary(limit))"
             }
-            return "\(entry.id.displayName): \(short.name), \(usageSummary(for: short))."
-                + " \(long.name), \(usageSummary(for: long))"
+            return "\(entry.id.displayName): \(short.name), \(summary(short))."
+                + " \(long.name), \(summary(long))"
         }
 
         // Aging is a function of elapsed time, not of the last refresh failing,

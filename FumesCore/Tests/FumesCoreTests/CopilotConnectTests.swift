@@ -185,4 +185,20 @@ final class CopilotConnectTests: XCTestCase {
             XCTAssertEqual(after, deadline)
         }
     }
+
+    func testARateLimitOnConnectingIsWaitedOut() async throws {
+        let (manager, http, coordinator, cleanup) = makeManager(
+            answers: [.success(Self.rateLimited), .success(Self.accepted)]
+        )
+        defer { cleanup() }
+
+        let first = await connectError(manager, using: .manualToken("gho_same"))
+        XCTAssertEqual(first as? ProviderError, .rateLimited(retryAfter: 600))
+        let recorded = await coordinator.backoffDeadline(for: .githubCopilot)
+        let deadline = try XCTUnwrap(recorded)
+
+        let second = await connectError(manager, using: .manualToken("gho_same"))
+        XCTAssertEqual(second as? ProviderError, .rateLimitedUntil(deadline))
+        XCTAssertEqual(http.callCount, 1, "Pressing Connect again must not send another request")
+    }
 }
