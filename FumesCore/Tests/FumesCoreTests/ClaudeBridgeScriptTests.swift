@@ -122,6 +122,19 @@ final class ClaudeBridgeScriptTests: XCTestCase {
         XCTAssertEqual(snapshotText(), before, "not even the time it arrived")
     }
 
+    /// Claude Code also redraws without a new reply, and then repeats the last figures.
+    func testRepeatedFiguresKeepTheirAge() throws {
+        for seven in [(41.0, soon + 9000), nil] {
+            let hourAgo = Int(Date().timeIntervalSince1970) - 3600
+            let stored = #"{"received_at":\#(hourAgo),"five_hour":{"used_percentage":80,"resets_at":\#(soon)},"#
+                + #""seven_day":{"used_percentage":41,"resets_at":\#(soon + 9000)}}"#
+            _ = try send(five: (1, soon))
+            try Data(stored.utf8).write(to: paths.snapshotURL)
+            _ = try send(five: (80, soon), seven: seven)
+            XCTAssertEqual(snapshotText(), stored, "an hour old reading is still an hour old")
+        }
+    }
+
     func testEachWindowIsJudgedByItself() throws {
         _ = try send(five: (80, soon), seven: (41, soon + 9000))
         let snapshot = try send(five: (55, soon), seven: (42, soon + 9000))

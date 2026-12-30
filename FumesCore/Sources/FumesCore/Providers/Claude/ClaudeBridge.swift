@@ -29,11 +29,11 @@ import Foundation
 ///   output open.
 public enum ClaudeBridge {
     /// Bumped when the script changes, so a newer app can rewrite an older one.
-    public static let version = 3
+    public static let version = 4
 
     public static let script = #"""
     #!/bin/sh
-    # Fumes bridge for Claude Code's status line. FUMES-BRIDGE-VERSION 3
+    # Fumes bridge for Claude Code's status line. FUMES-BRIDGE-VERSION 4
     # Stores five_hour/seven_day used_percentage and resets_at, nothing else.
     bridge_dir=${0%/*}
     data_dir=${bridge_dir%/*}
@@ -66,12 +66,13 @@ public enum ClaudeBridge {
     }
 
     # Whether the window in $used and $resets may replace the stored one. Reset
-    # times less than a minute apart are the same window.
+    # times less than a minute apart are the same window. The same percentage is
+    # not newer: Claude Code repeats its last figures when it only redraws.
     fumes_newer() {
       /usr/bin/awk 'BEGIN {
         used = ARGV[1] + 0; resets = ARGV[2] + 0; old_used = ARGV[3] + 0; old_resets = ARGV[4] + 0; now = ARGV[5] + 0
         if (old_resets <= now) exit 0
-        if (resets > old_resets - 60 && resets < old_resets + 60) exit !(used >= old_used)
+        if (resets > old_resets - 60 && resets < old_resets + 60) exit !(used > old_used)
         exit !(resets > now)
       }' "$used" "$resets" "$old_used" "$old_resets" "$now"
     }
