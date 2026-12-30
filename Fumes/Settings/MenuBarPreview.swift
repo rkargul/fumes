@@ -30,7 +30,7 @@ struct MenuBarPreview: View {
                     // Every provider is switched off below: the menu bar item
                     // falls back to a gauge and the name.
                     Image(systemName: "gauge.with.dots.needle.33percent")
-                    Text(AppInfo.name)
+                    Text(AppInfo.name).font(.system(size: size))
                 }
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
