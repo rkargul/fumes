@@ -249,6 +249,14 @@ final class MenuBarSegmentTests: XCTestCase {
         )
     }
 
+    /// Switching every provider off in the menu bar doesn't disconnect them.
+    func testAccessibilityDescriptionSaysWhenEveryProviderIsHidden() {
+        XCTAssertEqual(
+            UsageFormatting.accessibilityDescription(entries: [], appName: "Fumes", isConnected: true),
+            "Fumes. No providers shown in the menu bar."
+        )
+    }
+
     /// Aging is a function of elapsed time, not of the last refresh failing, so
     /// it is judged from the timestamps rather than from the states.
     func testAccessibilityDescriptionCallsOutAgingData() {

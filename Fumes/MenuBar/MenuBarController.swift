@@ -118,6 +118,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         )
         let description = UsageFormatting.accessibilityDescription(
             entries: entries, appName: AppInfo.name,
+            isConnected: manager.hasAnyProviderConnected,
             refreshInterval: manager.preferences.refreshInterval
         )
         let signature = LabelSignature(
