@@ -265,6 +265,18 @@ final class MenuBarSegmentTests: XCTestCase {
         XCTAssertTrue(description.hasSuffix("Data may be out of date."), description)
     }
 
+    /// The menu bar shows no figure then either.
+    func testAccessibilityDescriptionDoesNotReadOutAFigureFromBeforeTheReset() {
+        let now = Date()
+        let usage = Fixtures.usage(
+            provider: .codex, percentages: [("session", 95)], resetDate: now.addingTimeInterval(-60)
+        )
+        XCTAssertEqual(
+            UsageFormatting.accessibilityDescription(entries: [(.codex, .loaded(usage))], appName: "Fumes", now: now),
+            "Fumes. Codex: has reset, waiting for new figures"
+        )
+    }
+
     func testAccessibilityDescriptionReportsAnError() {
         let description = UsageFormatting.accessibilityDescription(
             entries: [(.claude, .failed(.unauthorized))], appName: "Fumes"
