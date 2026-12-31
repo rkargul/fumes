@@ -23,11 +23,6 @@ public protocol KeychainAccessing: Sendable {
     ///   item-access dialog as a read when the item's ACL no longer recognizes
     ///   this app, and a best-effort cleanup must never be the thing that does.
     func delete(service: String, account: String?, allowingPrompt: Bool) async throws
-    /// Service names of every generic password item matching a prefix, **most
-    /// recently modified first** and without duplicates. The order is part of the
-    /// contract: reading is what can raise a dialog, so callers try the likeliest
-    /// item first and stop early.
-    func services(matchingPrefix prefix: String) async -> [String]
 }
 
 extension KeychainAccessing {
@@ -188,43 +183,5 @@ public struct KeychainStore: KeychainAccessing {
                 throw ProviderError.unknown
             }
         }
-    }
-
-    public func services(matchingPrefix prefix: String) async -> [String] {
-        let result = try? await Self.perform { () -> [String] in
-            let query: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecReturnAttributes as String: true,
-                kSecMatchLimit as String: kSecMatchLimitAll
-            ]
-
-            var items: CFTypeRef?
-            // Attribute-only enumeration does not return secret material and
-            // does not trigger the per-item access prompt.
-            guard SecItemCopyMatching(query as CFDictionary, &items) == errSecSuccess,
-                  let entries = items as? [[String: Any]] else {
-                return []
-            }
-
-            // Most recently modified first, so a caller that reads one item tries
-            // the likeliest first.
-            let ordered = entries
-                .compactMap { entry -> (service: String, modified: Date)? in
-                    guard let service = entry[kSecAttrService as String] as? String,
-                          service.hasPrefix(prefix) else { return nil }
-                    let modified = entry[kSecAttrModificationDate as String] as? Date ?? .distantPast
-                    return (service, modified)
-                }
-                // Ties, including missing dates, fall back to the name so the
-                // order is the same on every call.
-                .sorted { $0.modified != $1.modified ? $0.modified > $1.modified : $0.service < $1.service }
-                .map(\.service)
-
-            // One service can hold items for several accounts; a duplicate name
-            // would only spend a second read on the same item.
-            var seen = Set<String>()
-            return ordered.filter { seen.insert($0).inserted }
-        }
-        return result ?? []
     }
 }

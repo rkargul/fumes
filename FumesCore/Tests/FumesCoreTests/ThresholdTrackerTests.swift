@@ -144,14 +144,6 @@ final class ThresholdTrackerTests: XCTestCase {
         XCTAssertTrue(restored.evaluate(usage).isEmpty, "Restored state must suppress a repeat")
     }
 
-    func testResetClearsAllState() {
-        var tracker = ThresholdTracker()
-        let usage = Fixtures.usage(percentages: [("session", 80)], resetDate: reset)
-        _ = tracker.evaluate(usage)
-        tracker.reset()
-        XCTAssertEqual(tracker.evaluate(usage).count, 1)
-    }
-
     /// The persisted key is `provider|windowID|reset`, and window ids come from
     /// provider payloads. Requiring exactly three components silently dropped any
     /// window whose id contained a separator, so its thresholds fired again on

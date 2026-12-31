@@ -53,10 +53,6 @@ private final class GatedKeychain: KeychainAccessing, @unchecked Sendable {
     func delete(service: String, account: String?, allowingPrompt: Bool) async throws {
         try await inner.delete(service: service, account: account, allowingPrompt: allowingPrompt)
     }
-
-    func services(matchingPrefix prefix: String) async -> [String] {
-        inner.services(matchingPrefix: prefix)
-    }
 }
 
 private final class LockedBox<Value>: @unchecked Sendable {

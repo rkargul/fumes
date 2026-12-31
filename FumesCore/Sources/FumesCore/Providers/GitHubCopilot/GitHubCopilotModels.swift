@@ -10,27 +10,22 @@ import Foundation
 struct CopilotUserResponse: Decodable, Sendable {
     let login: String?
     let copilotPlan: String?
-    let accessTypeSku: String?
     let quotaResetDate: String?
     let quotaResetDateUTC: String?
-    let organizationLoginList: [String]?
     let tokenBasedBilling: Bool?
     let quotaSnapshots: [String: CopilotQuotaSnapshot]?
 
     enum CodingKeys: String, CodingKey {
         case login
         case copilotPlan = "copilot_plan"
-        case accessTypeSku = "access_type_sku"
         case quotaResetDate = "quota_reset_date"
         case quotaResetDateUTC = "quota_reset_date_utc"
-        case organizationLoginList = "organization_login_list"
         case tokenBasedBilling = "token_based_billing"
         case quotaSnapshots = "quota_snapshots"
     }
 }
 
 struct CopilotQuotaSnapshot: Decodable, Sendable {
-    let quotaId: String?
     /// Remaining, not used. Inverted when mapping to `UsageLimit`.
     let percentRemaining: Double?
     let entitlement: Double?
@@ -43,7 +38,6 @@ struct CopilotQuotaSnapshot: Decodable, Sendable {
     let tokenBasedBilling: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case quotaId = "quota_id"
         case percentRemaining = "percent_remaining"
         case entitlement
         case remaining

@@ -15,10 +15,6 @@ public final class ProviderRegistry: @unchecked Sendable {
         providers[id]
     }
 
-    public var all: [any UsageProvider] {
-        ProviderID.allCases.compactMap { providers[$0] }
-    }
-
     /// The production set.
     public static func live() -> ProviderRegistry {
         // Only Copilot makes HTTP requests. Claude reads a file Claude Code's

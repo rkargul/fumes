@@ -1,5 +1,4 @@
 import SwiftUI
-import FumesCore
 
 /// Manual token entry for GitHub Copilot.
 ///

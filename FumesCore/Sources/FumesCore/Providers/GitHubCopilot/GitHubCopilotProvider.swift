@@ -2,7 +2,6 @@ import Foundation
 
 public actor GitHubCopilotProvider: UsageProvider {
     public nonisolated let id = ProviderID.githubCopilot
-    public nonisolated let displayName = ProviderID.githubCopilot.displayName
     /// GitHub's API rate limits are generous relative to any sane refresh rate.
     public nonisolated let minimumRefreshInterval: TimeInterval = 60
 
