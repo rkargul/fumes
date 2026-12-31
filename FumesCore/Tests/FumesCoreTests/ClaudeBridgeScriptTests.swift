@@ -287,10 +287,10 @@ final class ClaudeBridgeScriptTests: XCTestCase {
     }
 
     func testBackgroundChildHoldingTheOutputIsKilled() throws {
-        let marker = root.appendingPathComponent("survived")
+        let child = root.appendingPathComponent("child")
         try ClaudeBridge.install(
             paths: paths,
-            originalCommand: "(sleep 8; echo x > \(ClaudeBridge.shellQuoted(marker.path))) & echo now; exit 3",
+            originalCommand: "sleep 30 & echo $! > \(ClaudeBridge.shellQuoted(child.path)); echo now; exit 3",
             record: nil
         )
         let start = Date()
@@ -298,8 +298,10 @@ final class ClaudeBridgeScriptTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(start), 6)
         XCTAssertEqual(result.out, "now\n")
         XCTAssertEqual(result.status, 3, "the command itself finished")
-        Thread.sleep(forTimeInterval: 10 - Date().timeIntervalSince(start))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+        let pid = try XCTUnwrap(pid_t(String(contentsOf: child, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+        let deadline = Date().addingTimeInterval(5)
+        while kill(pid, 0) == 0, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
+        XCTAssertEqual(kill(pid, 0), -1, "the child is gone")
     }
 
     func testDetachedBackgroundWorkIsLeftRunning() throws {
