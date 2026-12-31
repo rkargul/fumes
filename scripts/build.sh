@@ -49,6 +49,11 @@ else
     fi
 fi
 SIGN_ARGS=(CODE_SIGN_IDENTITY="$IDENTITY" CODE_SIGN_STYLE=Manual)
+# `xcodebuild build` otherwise signs with get-task-allow, which lets other programs
+# attach to the app and read its memory. This also strips local paths.
+if [[ "$CONFIGURATION" == "Release" ]]; then
+    SIGN_ARGS+=(DEPLOYMENT_POSTPROCESSING=YES)
+fi
 
 echo "==> Building $CONFIGURATION"
 xcodebuild \
