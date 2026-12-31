@@ -196,10 +196,6 @@ public struct ThresholdTracker: Sendable {
         fired = fired.filter { $0.key.provider != provider || live.contains($0.key) }
     }
 
-    public mutating func reset() {
-        fired = [:]
-    }
-
     /// Exposed for persistence across launches.
     public var state: [String: Double] {
         get {

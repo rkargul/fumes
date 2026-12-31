@@ -69,10 +69,6 @@ final class MockKeychain: KeychainAccessing, @unchecked Sendable {
     /// One entry per read, which on the real Keychain is one authorization.
     private(set) var readAttempts: [String] = []
 
-    /// When set, the order `services(matchingPrefix:)` returns, standing in for
-    /// the real store's newest-first guarantee.
-    var serviceOrder: [String]?
-
     func read(service: String, account: String?, allowingPrompt: Bool) throws -> Data? {
         lock.lock()
         lastAllowedPrompt = allowingPrompt
@@ -104,13 +100,6 @@ final class MockKeychain: KeychainAccessing, @unchecked Sendable {
         storage[service] = nil
     }
 
-    func services(matchingPrefix prefix: String) -> [String] {
-        lock.lock()
-        defer { lock.unlock() }
-        if let serviceOrder { return serviceOrder.filter { $0.hasPrefix(prefix) } }
-        return storage.keys.filter { $0.hasPrefix(prefix) }.sorted()
-    }
-
     var storedServices: [String] {
         lock.lock()
         defer { lock.unlock() }
@@ -138,7 +127,6 @@ actor Latch {
 /// Provider whose behavior each test dictates.
 actor MockProvider: UsageProvider {
     nonisolated let id: ProviderID
-    nonisolated let displayName: String
     nonisolated let minimumRefreshInterval: TimeInterval
 
     private var result: Result<ProviderUsage, Error>
@@ -157,7 +145,6 @@ actor MockProvider: UsageProvider {
         delay: Duration? = nil
     ) {
         self.id = id
-        self.displayName = id.displayName
         self.result = result
         self.minimumRefreshInterval = minimumRefreshInterval
         self.delay = delay

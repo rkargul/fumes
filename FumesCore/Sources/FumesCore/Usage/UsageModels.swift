@@ -404,9 +404,4 @@ public enum ProviderState: Sendable, Equatable {
         default: nil
         }
     }
-
-    public var isConnected: Bool {
-        if case .notConnected = self { return false }
-        return true
-    }
 }

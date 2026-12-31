@@ -2,7 +2,6 @@ import Foundation
 
 public actor CodexProvider: UsageProvider {
     public nonisolated let id = ProviderID.codex
-    public nonisolated let displayName = ProviderID.codex.displayName
     /// Every read launches a fresh `codex app-server` process, which is quick
     /// but not free, so Codex is polled far less often than an HTTP provider.
     public nonisolated let minimumRefreshInterval: TimeInterval = 300

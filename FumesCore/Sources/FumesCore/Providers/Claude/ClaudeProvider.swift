@@ -10,7 +10,6 @@ import Foundation
 /// reading is still true is decided by `resets_at`, not by how long ago it came.
 public actor ClaudeProvider: UsageProvider {
     public nonisolated let id = ProviderID.claude
-    public nonisolated let displayName = ProviderID.claude.displayName
 
     /// A file read, so this could go faster, but nothing changes between
     /// Claude Code messages and there is no reason to spin.

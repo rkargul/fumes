@@ -30,9 +30,6 @@ final class GlobalShortcut {
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
 
-    /// True while the combination is registered with the system.
-    var isRegistered: Bool { hotKeyRef != nil }
-
     /// FourCC `FMSC`; only has to be distinct within this process.
     private static let signature: OSType = 0x464D_5343
 

@@ -381,7 +381,7 @@ public struct ClaudeStatusLineConnector: Sendable {
                     throw ClaudeConnectError.settingsChangedWhileWriting
                 }
                 try backUp(loaded.data)
-                try write(output, replacing: loaded.stamp != nil)
+                try write(output)
                 return
             }
         } catch {
@@ -390,7 +390,7 @@ public struct ClaudeStatusLineConnector: Sendable {
         }
     }
 
-    private func write(_ data: Data, replacing exists: Bool) throws {
+    private func write(_ data: Data) throws {
         let fileManager = FileManager.default
         let permissions = (try? fileManager.attributesOfItem(atPath: target.path)[.posixPermissions]) as? NSNumber
         do {
@@ -421,20 +421,12 @@ public struct ClaudeStatusLineConnector: Sendable {
         } catch {
             throw ClaudeConnectError.writeFailed
         }
-        pruneBackups(in: directory)
-    }
-
-    /// Keeps the three most recent. The timestamp sorts as text.
-    private func pruneBackups(in directory: URL) {
-        let prefix = settingsURL.lastPathComponent + Self.backupInfix
-        let names = ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
-            .filter { $0.hasPrefix(prefix) }
-            .sorted()
-        for name in names.dropLast(Self.keptBackups) {
-            try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+        for old in backupURLs().dropLast(Self.keptBackups) {
+            try? FileManager.default.removeItem(at: old)
         }
     }
 
+    /// Oldest first: the timestamp in the name sorts as text.
     public func backupURLs() -> [URL] {
         let directory = target.deletingLastPathComponent()
         let prefix = settingsURL.lastPathComponent + Self.backupInfix

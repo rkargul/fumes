@@ -4,7 +4,6 @@ import Foundation
 public enum AuthenticationStatus: Sendable, Equatable {
     case notAuthenticated
     case authenticated
-    case expired
 }
 
 /// A source of AI usage data.
@@ -14,7 +13,6 @@ public enum AuthenticationStatus: Sendable, Equatable {
 /// keeps an undocumented endpoint contained to a single file.
 public protocol UsageProvider: Actor {
     nonisolated var id: ProviderID { get }
-    nonisolated var displayName: String { get }
 
     /// Shortest interval this provider tolerates between requests, in seconds.
     /// The refresh engine clamps to this regardless of user preference.
